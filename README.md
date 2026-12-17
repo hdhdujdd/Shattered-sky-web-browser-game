@@ -14,6 +14,13 @@ Alternative: add repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
 ## Local
 `npm install && npm run dev`, then open the printed URL (open it in two tabs to try the lobby).
 
-## Online play
-`/api/room/new` returns a 5-letter code; clients connect to `/ws/CODE` (host adds `?host=1`). Up to 3 players per room. Guests send to the host, the host broadcasts. Share the invite link `/?room=CODE`.
-Status: lobby, rooms and relay work; syncing live gameplay between players is not built yet (hook: `window.NET.send` / `NET.onmsg`).
+## Online duo co-op
+Two players fight the AI together (the enemy is scaled up for two). 
+1. Open the game, press **Create room**, copy the invite link (it carries the level) and send it to your friend.
+2. The friend opens the link (or types the 5-letter code and presses **Join**). When the lobby says *Friend joined*, the host presses **Begin**.
+3. The host's browser runs the whole simulation; the friend sends orders (move, attack, train, build, superweapons) and receives state snapshots about 8 times per second. Each player has their own HQ, credits, derricks and shop. Superweapon cooldowns are shared.
+
+Relay API: `/api/room/new` returns a 5-letter code; clients connect to `/ws/CODE` (host adds `?host=1`). 2 players per room. Rooms live in a Durable Object and disappear when the host leaves.
+
+## Performance
+The game lowers its own quality automatically if the frame rate drops (bloom, then shadows and grass, then resolution).
