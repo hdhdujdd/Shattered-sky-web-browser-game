@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-const CH = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", MAXP = 3;
+const CH = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", MAXP = 2;
 
 // One Room per code. Player slot 0 is the host; guests talk to the host, the host talks to everyone.
 export class Room extends DurableObject {
