@@ -5,14 +5,14 @@
   box.innerHTML = '<b>Play with friends (beta lobby)</b><br><button class="bt" id="lc">Create room</button> <input id="lj" maxlength="5" placeholder="CODE" style="width:84px;text-transform:uppercase;font:inherit"> <button class="bt" id="lg">Join</button><div id="ls" style="margin-top:6px"></div>';
   ov.insertBefore(box, document.getElementById('md') || st);
   const S = h => document.getElementById('ls').innerHTML = h, N = window.NET = { ws: null, code: null, slot: 0, n: 1, onmsg: null };
-  const link = c => location.origin + '/?room=' + c;
+  const link = c => location.origin + '/?room=' + c + '&lv=' + (new URLSearchParams(location.search).get('lv') || 1);
   function conn(code, host) {
     const ws = N.ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws/' + code + (host ? '?host=1' : ''));
     ws.onmessage = e => { const m = JSON.parse(e.data);
       if (m.t === 'hello') { N.code = code; N.slot = m.slot; }
-      if (m.t === 'hello' || m.t === 'roster') { N.n = m.n; S('Room <b>' + code + '</b> \u00b7 players ' + m.n + '/3 \u00b7 invite link: <u>' + link(code) + '</u>'); }
-      if (m.t === 'closed') S('The host left the room.');
-      if (m.t === 'msg' && N.onmsg) N.onmsg(m.from, m.d); };
+      if (m.t === 'hello' || m.t === 'roster') { N.n = m.n; S('Room <b>' + code + '</b> \u00b7 players ' + m.n + '/2 \u00b7 invite link: <u>' + link(code) + '</u>' + (N.slot === 0 ? (m.n > 1 ? '<br><b>Friend joined - press Begin!</b>' : '<br>Waiting for a friend (2 players max)...') : '<br>Connected - waiting for the host to begin.')); }
+      if (m.t === 'closed') { S('The host left the room.'); window.netClosed && window.netClosed(); }
+      if (m.t === 'msg' && window.netRx) window.netRx(m.from, m.d); };
     ws.onerror = () => S('Could not connect. Online play needs the Cloudflare deployment.');
     ws.onclose = e => { if (e.code === 1006) S('Room not found or full.'); };
   }
