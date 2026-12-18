@@ -45,3 +45,10 @@ This build deliberately keeps the playable centre clear: vegetation and rocks ar
 Abandoned building ruins now appear across the contested centre and persist after structures are destroyed. Only a Combat Engineer can reclaim a ruin: train one from the Barracks, select it, then tap a ruin. After the engineer reaches it and completes the repair, it becomes a free forward Repair Bay. Ruins have animated embers and smoke. Explosions now add an expanding shockwave, units kick up movement dust, and weapons produce additional muzzle flashes.
 
 Three.js and the existing UI fonts are loaded from public CDNs, so an internet connection is required when playing the hosted build. The environment remains procedural; this is not yet a photorealistic asset pack or a fully destructible city simulation.
+
+
+## Visual rendering update
+
+The renderer now starts with a higher device-pixel-ratio budget (with a mobile-aware cap), stronger anti-aliasing on desktop, higher-resolution shadow maps, more restrained full-resolution bloom, and a warmer/cooler cinematic lighting balance. Terrain shading uses smoother, more natural colour variation and a less saturated temperate palette so the opening theatre does not read as a uniformly green field. Vehicle animation includes improved suspension motion and animated tracked wheels; buildings receive subtle idle motion and their existing powered elements pulse more clearly.
+
+The adaptive quality system remains in place for long sessions. It first removes the subtle bloom pass, then reduces shadow/vegetation cost, and only then reduces render resolution, with a clarity floor rather than forcing every device down to a 1x pixel ratio. These are procedural-rendering improvements; the game still uses its existing procedural models and does not yet include a new photogrammetry/texture asset pack.
