@@ -28,7 +28,7 @@ canvas{display:block}#top{position:fixed;top:0;left:0;right:0;padding:8px 14px;b
 <div id="bx"></div><div id="gp"></div><div id="fl"></div><div id="msg"></div>
 <div id="bot"><canvas id="mm" width="150" height="150"></canvas><div id="pn"></div></div>
 <div id="shop"><div class="sh"><b>HQ COMMAND</b><span id="scr"></span><button class="bt on" id="stu">Units</button><button class="bt" id="stb">Buildings</button><button class="bt" id="scl">✖</button></div><div id="sg"></div></div>
-<div id="ov"><h1>SHATTERED SKY</h1><p><b>1957. The war never ended.</b> You command the Iron Pact. Destroy the Free Atlantic League headquarters in the south-east before they destroy yours.</p>
+<div id="ov"><h1>SHATTERED SKY</h1><p><b>1957. The war never ended.</b> You command the Iron Pact. Fight across mountain ridges, ruined industrial districts and fortified front lines. Destroy the Free Atlantic League headquarters before they destroy yours.</p>
 <p><b>Touch:</b> slide a finger to scroll the map · pinch to zoom · tap units to select · tap ground to move, tap an enemy to attack. Tap your HQ to open the shop (separate Units and Buildings sections); pick a building, then tap a marked square to deploy it. Red/Blue squads: select troops, press +Red or +Blue; new troops join the active squad. (Desktop: drag-select, right-click, WASD.)</p>
 <p>Derricks raise your income. Generators auto-repair your buildings (more generators, faster repair). Charge the Storm Strike and call lightning on their base. Beware: they have one too.</p><button class="bt" id="lvb">Select level</button><div id="lvi"></div><div id="lvm"><b>Choose a level</b><div id="lvs"></div><button class="bt" id="lvx">Close</button></div><div id="md"></div><button class="go" id="st">Begin the offensive</button></div>
 <div id="end"><h1 id="et"></h1><button class="go" onclick="location.reload()">Fight again</button><button class="go" id="nx" onclick="location.search='?lv='+(LV+1)">Next level</button></div>
@@ -71,6 +71,53 @@ const gm=new THREE.MeshStandardMaterial({color:BM.g,flatShading:true});sway(gm,'
 for(let n=0;n<GN;){const x=R(3-M,M-3),z=R(3-M,M-3),h=H(x,z);if(h<.4||h>4)continue;dm.position.set(x,h,z);dm.scale.set(1,R(.5,1.4),1);dm.rotation.y=R(0,6);dm.updateMatrix();G.setMatrixAt(n++,dm.matrix)}scene.add(G);
 const RK=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0),new THREE.MeshStandardMaterial({color:0x7d7a72,flatShading:true,roughness:1}),RKN);
 for(let n=0;n<RKN;){const x=R(3-M,M-3),z=R(3-M,M-3),h=H(x,z);if(h<-.4||HD(x,z)<20)continue;dm.position.set(x,h+.1,z);dm.scale.set(R(.4,1.6),R(.3,.9),R(.4,1.4));dm.rotation.set(R(0,3),R(0,6),0);dm.updateMatrix();RK.setMatrixAt(n++,dm.matrix)}RK.castShadow=true;scene.add(RK);
+// --- SHATTERED SKY: expanded battlefield environment ---
+// Procedural mountain wall: distant ridgelines frame the combat zone without blocking the playable core.
+{
+ const ridge=new THREE.Group();
+ const rockMat=[0x4b5054,0x62666a,0x77766f,0x343b42].map(color=>new THREE.MeshStandardMaterial({color,roughness:1,flatShading:true}));
+ const peakGeo=new THREE.ConeGeometry(1,1,6,1);
+ const count= Math.max(28,Math.min(72,Math.round(M*.22)));
+ for(let i=0;i<count;i++){
+  const a=i/count*Math.PI*2+R(-.08,.08),rad=M*R(.72,.94),h=R(22,58)*(1+AMP*.12),w=R(13,31);
+  const peak=new THREE.Mesh(peakGeo,rockMat[i%rockMat.length]);
+  peak.position.set(Math.cos(a)*rad,h*.34,Math.sin(a)*rad);
+  peak.scale.set(w,h,w*R(.75,1.25));peak.rotation.y=R(0,6.28);peak.castShadow=true;peak.receiveShadow=true;ridge.add(peak);
+  // Smaller fractured shoulders make the silhouette less like repeated cones.
+  for(let j=0;j<2;j++){
+   const shoulder=new THREE.Mesh(peakGeo,rockMat[(i+j+1)%rockMat.length]);
+   shoulder.position.set(peak.position.x+R(-w,w),h*R(.12,.24),peak.position.z+R(-w,w));
+   shoulder.scale.set(w*R(.45,.8),h*R(.35,.7),w*R(.5,.9));shoulder.rotation.set(R(-.2,.2),R(0,6.28),R(-.15,.15));ridge.add(shoulder);
+  }
+ }
+ scene.add(ridge);
+}
+// Ruined industrial districts: long hangars, apartment blocks, radio towers and smokestacks.
+// Instancing keeps the extra geometry affordable on phones.
+{
+ const wallMat=new THREE.MeshStandardMaterial({color:0x555b60,metalness:.28,roughness:.82}),roofMat=new THREE.MeshStandardMaterial({color:0x292f35,metalness:.42,roughness:.7}),winMat=new THREE.MeshStandardMaterial({color:0xffb65c,emissive:0x8a3e12,emissiveIntensity:.45,roughness:.35}),steelMat=new THREE.MeshStandardMaterial({color:0x343c43,metalness:.65,roughness:.48});
+ const maxB=Math.max(36,Math.min(100,Math.round(M*.42))),blocks=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),wallMat,maxB),roofs=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),roofMat,maxB),windows=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),winMat,maxB*8),towerGeo=new THREE.CylinderGeometry(.45,.8,1,7),towers=new THREE.InstancedMesh(towerGeo,steelMat,Math.max(8,Math.round(M*.07)));
+ const dummy=new THREE.Object3D();let bi=0,wi=0,ti=0;
+ for(let tries=0;bi<maxB&&tries<maxB*18;tries++){
+  const x=R(-M*.68,M*.68),z=R(-M*.68,M*.68),rad=Math.hypot(x,z);
+  if(rad<M*.24||HD(x,z)<34||H(x,z)<-.2)continue;
+  const long=Math.random()<.32,h=long?R(5,10):R(9,25),w=long?R(15,27):R(7,13),d=long?R(5,9):R(7,13),y=H(x,z);
+  dummy.position.set(x,y+h/2,z);dummy.rotation.set(0,R(0,Math.PI),0);dummy.scale.set(w,h,d);dummy.updateMatrix();blocks.setMatrixAt(bi,dummy.matrix);
+  dummy.position.set(x,y+h+.25,z);dummy.scale.set(w*1.04,.5,d*1.04);dummy.updateMatrix();roofs.setMatrixAt(bi,dummy.matrix);
+  // Warm, recessed-looking window strips on the visible long facade.
+  for(let row=0;row<Math.min(4,Math.floor(h/4));row++)for(let col=0;col<2;col++){
+   dummy.position.set(x+(col-.5)*w*.55,y+2.2+row*3,z+d*.505);dummy.rotation.set(0,0,0);dummy.scale.set(Math.max(.45,w*.12),.8,.12);dummy.updateMatrix();windows.setMatrixAt(wi++,dummy.matrix);
+  }
+  bi++;
+ }
+ blocks.count=bi;roofs.count=bi;windows.count=wi;scene.add(blocks,roofs,windows);
+ for(let i=0;i<towers.count;i++){
+  const a=R(0,Math.PI*2),rad=R(M*.3,M*.67),x=Math.cos(a)*rad,z=Math.sin(a)*rad,y=H(x,z),h=R(18,42);
+  dummy.position.set(x,y+h/2,z);dummy.scale.set(R(.7,1.5),h,R(.7,1.5));dummy.rotation.set(0,0,0);dummy.updateMatrix();towers.setMatrixAt(i,dummy.matrix);
+ }
+ towers.castShadow=true;scene.add(towers);
+}
+
 const FL=new THREE.InstancedMesh(new THREE.SphereGeometry(.14,5,4),new THREE.MeshBasicMaterial(),FN),fc=[0xffe14a,0xff7aa8,0xffffff,0xb48cff];
 for(let n=0;n<FN;){const x=R(3-M,M-3),z=R(3-M,M-3),h=H(x,z);if(h<.5||h>3.4)continue;dm.position.set(x,h+.15,z);dm.scale.setScalar(1);dm.updateMatrix();FL.setMatrixAt(n,dm.matrix);FL.setColorAt(n++,c.setHex(fc[n%4]))}scene.add(FL);
 const clouds=[],cmt=new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.85});
@@ -185,7 +232,7 @@ if(d.inf){const l=e.body.children,w=Math.sin(t*13+e.sd)*.7*mv;l[0].rotation.x=w;
 if(e.pu)e.pu.scale.setScalar(1+.14*Math.sin(t*5+e.sd));if(e.dish)e.dish.rotation.y+=dt*.8;if(e.rot)e.rot.rotation.y+=dt*28;
 if(d.sp&&e.hp<e.max*.4&&Math.random()<dt*6)part(p.x,p.y+1.2,p.z,R(-.3,.3),2,R(-.3,.3),1,0x2a2a2a,.7,1)}
 function upd(dt){PB=3;if(navD&&!GST&&(NCD-=dt)<=0){buildNav();navD=0;NCD=.6}const gc=[0,0];RD[0]=RD[1]=0;for(const o of ents){if(o.bt>0)continue;if(o.k=='gen')gc[o.t]++;else if(o.k=='rad')RD[o.t]=1}for(let i=ents.length-1;i>=0;i--){const e=ents[i],d=e.d,p=e.g.position;
-if(e.hp<=0){boom(p,d.bld?3:1);scene.remove(e.g);sel.delete(e);ents.splice(i,1);if(e.k=='boss')say('Boss destroyed!');if(d.bld)navD=1;if(e.k=='hq'&&!ents.some(o=>o.t==e.t&&o.k=='hq'))end(e.t==1);continue}
+if(e.hp<=0){boom(p,d.bld?4.5:1);if(d.bld){for(let q=0;q<9;q++){const chunk=new THREE.Mesh(new THREE.BoxGeometry(R(.7,2.4),R(.35,1.1),R(.7,2.1)),new THREE.MeshStandardMaterial({color:q%2?0x42484d:0x68645d,roughness:1}));chunk.position.set(p.x+R(-4,4),gy(p.x,p.z)+R(.25,.8),p.z+R(-4,4));chunk.rotation.set(R(-.5,.5),R(0,6.28),R(-.5,.5));chunk.castShadow=true;scene.add(chunk);setTimeout(()=>{scene.remove(chunk);chunk.geometry.dispose();chunk.material.dispose()},18000)}}scene.remove(e.g);sel.delete(e);ents.splice(i,1);if(e.k=='boss')say('Boss destroyed!');if(d.bld)navD=1;if(e.k=='hq'&&!ents.some(o=>o.t==e.t&&o.k=='hq'))end(e.t==1);continue}
 e.bar.quaternion.copy(cam.quaternion);const f=e.hp/e.max;e.bar.scale.x=(d.bld?4:1.6)*f;e.bar.material.color.setHex(f<.35?0xff4433:0x55ff77);e.bar.visible=f<1||e.ring.visible;
 if(e.bt>0){e.bt-=dt;e.g.scale.setScalar(Math.max(.05,1-e.bt/3));if(e.bt<=0)e.g.scale.setScalar(1);continue}
 anim(e,dt);if(GST){gstep(e,dt);continue}if(d.bld){if(e.k=='rep'){for(const o of ents)if(o.t==e.t&&!o.d.bld&&o.hp<o.max&&dist(e,o)<20)o.hp=Math.min(o.max,o.hp+o.max*.06*dt)}if(gc[e.t]&&e.hp<e.max){e.hp=Math.min(e.max,e.hp+e.max*.01*gc[e.t]*dt);if(Math.random()<dt*5)part(p.x+R(-2,2),p.y+2,p.z+R(-2,2),0,2.5,0,.8,0x66ff88,.5)}if(e.k=='ref'&&e.t==0){if(Math.random()<dt*1.2)part(p.x,p.y+7,p.z,0,3,0,1.3,0xffd34a,.8);if(Math.random()<dt*8)part(p.x-2.4,p.y+5,p.z+2,R(-.3,.3),2.5,0,.7,0xff8a2a,.5)}if(e.k=='hq'&&Math.random()<dt*5)part(p.x+2.5,p.y+9,p.z+2.5,R(-.3,.3),3,R(-.3,.3),3,0x555555,.8,1);if(f<.4&&Math.random()<dt*8)part(p.x+R(-2,2),p.y+3,p.z+R(-2,2),0,4,0,1.2,Math.random()<.5?0xff8a1f:0x333333,.8,1)}
