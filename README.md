@@ -24,3 +24,24 @@ Relay API: `/api/room/new` returns a 5-letter code; clients connect to `/ws/CODE
 
 ## Performance
 The game lowers its own quality automatically if the frame rate drops (bloom, then shadows and grass, then resolution).
+
+## Long-form progression update
+
+The current build adds a persistent commander profile (stored in the browser's local storage), campaign operation unlocks, War Bonds, XP/ranks, and three permanent upgrades:
+- Supply Corps: more starting credits.
+- Industrial Network: increased income and faster unit queue production.
+- Fortified HQ: increased player HQ durability.
+
+The menu now has two play styles:
+- **Campaign**: complete the 20 theatres in sequence. Winning an operation unlocks the next theatre and grants XP/War Bonds.
+- **Endless Front**: after destroying an enemy HQ, the enemy regroups at a new location with stronger forces. Each new front increases enemy durability, damage, economy and pressure. The run ends only when your HQ is destroyed; front records and rewards persist.
+
+Progress is saved automatically in the same browser profile. Clearing browser site data or switching browsers/devices will not carry the local profile over.
+
+## Visual direction
+
+This build deliberately keeps the playable centre clear: vegetation and rocks are sharply reduced and pushed to the map perimeter; mountain ridges are shorter and farther out; only a small number of low industrial silhouettes remain at the edge. Rendering uses a lower terrain mesh budget, mobile-aware resolution and shadow settings, restrained bloom, and a smoother camera response.
+
+Abandoned building ruins now appear across the contested centre and persist after structures are destroyed. Only a Combat Engineer can reclaim a ruin: train one from the Barracks, select it, then tap a ruin. After the engineer reaches it and completes the repair, it becomes a free forward Repair Bay. Ruins have animated embers and smoke. Explosions now add an expanding shockwave, units kick up movement dust, and weapons produce additional muzzle flashes.
+
+Three.js and the existing UI fonts are loaded from public CDNs, so an internet connection is required when playing the hosted build. The environment remains procedural; this is not yet a photorealistic asset pack or a fully destructible city simulation.
