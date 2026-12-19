@@ -52,3 +52,17 @@ Three.js and the existing UI fonts are loaded from public CDNs, so an internet c
 The renderer now starts with a higher device-pixel-ratio budget (with a mobile-aware cap), stronger anti-aliasing on desktop, higher-resolution shadow maps, more restrained full-resolution bloom, and a warmer/cooler cinematic lighting balance. Terrain shading uses smoother, more natural colour variation and a less saturated temperate palette so the opening theatre does not read as a uniformly green field. Vehicle animation includes improved suspension motion and animated tracked wheels; buildings receive subtle idle motion and their existing powered elements pulse more clearly.
 
 The adaptive quality system remains in place for long sessions. It first removes the subtle bloom pass, then reduces shadow/vegetation cost, and only then reduces render resolution, with a clarity floor rather than forcing every device down to a 1x pixel ratio. These are procedural-rendering improvements; the game still uses its existing procedural models and does not yet include a new photogrammetry/texture asset pack.
+
+## Stability repair (December 2026)
+
+Fixed a runtime exception in the vehicle animation routine: it referenced an
+out-of-scope `k` variable when calculating the vehicle bob amplitude. The
+routine now reads the unit type from the current entity (`e.k`). This exception
+could interrupt the animation/update frame as soon as moving vehicles were
+processed after entering the game.
+
+The rest of the existing project and its gameplay systems are retained.
+The current game still uses its existing procedural Three.js models; a Blender
+asset pipeline and Blender-authored GLB models have not been added in this
+repair, so this package should not be mistaken for a photorealistic asset
+replacement.
