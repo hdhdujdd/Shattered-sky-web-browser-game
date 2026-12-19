@@ -241,7 +241,7 @@ if(d.sp&&!d.inf){
 const gait=t*10+e.sd;
 e.body.rotation.z=Math.sin(gait)*.018*mv;
 e.body.rotation.x=Math.cos(gait*.72)*.012*mv;
-e.body.position.y=Math.abs(Math.sin(gait))*((k==='bug')?.09:.055)*mv;
+e.body.position.y=Math.abs(Math.sin(gait))*((e.k==='bug')?.09:.055)*mv;
 if(e.wheels&&e.wheels.length)for(const w of e.wheels)w.rotation.x+=dt*(d.sp||4)*2.2*mv;
 if(mv>.12&&e.dustT<=0){e.dustT=.14;part(p.x+R(-1,1),p.y+.18,p.z+R(-1,1),R(-.7,.7),.42,R(-.7,.7),.7,0x9b927e,.4,1)}else e.dustT-=dt;
 }
