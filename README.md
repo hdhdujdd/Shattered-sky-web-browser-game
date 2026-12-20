@@ -72,3 +72,8 @@ replacement.
 The visual upgrade adds a `public/assets/models/` GLB asset library and a Three.js GLTFLoader pipeline. The game loads detailed tank, heavy tank, artillery, buggy, infantry, headquarters, generator, refinery, Tesla tower, repair bay, radar and missile-silo models asynchronously. Existing entities are upgraded in place after their assets load; newly spawned entities use cached assets. The original procedural model remains as a fallback if an asset cannot be loaded. Team markings are recoloured for each faction, and vehicle wheels / turret pivots remain available to the existing animation and combat systems.
 
 The renderer retains cinematic tone mapping, bloom, lighting and shadows during adaptive quality adjustment rather than disabling the major visual effects at the first performance dip. The GLB assets are generated in a Blender-compatible glTF format; Blender itself was not available in the build environment, so these are not claimed to be Blender-authored `.blend` projects.
+
+
+## Visual correction update
+
+This update reduces exposure, directional/hemisphere light intensity, fog density at gameplay distances, and bloom to prevent snow maps from clipping to white. Alpine snow now uses a blue-grey ice and snow palette with darker rock separation. The minimap now uses the active biome palette instead of a fixed green temperate palette.
