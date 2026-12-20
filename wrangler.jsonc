@@ -1,8 +1,5 @@
 {
-  "name": "shattered-sky",
-  "main": "src/worker.js",
+  "name": "global-war",
   "compatibility_date": "2025-06-01",
-  "assets": { "directory": "./public", "binding": "ASSETS" },
-  "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+  "assets": { "directory": "./public" }
 }
