@@ -1,1 +1,6 @@
-{ "name": "global-war", "private": true, "scripts": { "dev": "wrangler dev", "deploy": "wrangler deploy", "test:sim": "node tools/simtest.js normal 900" }, "devDependencies": { "wrangler": "^4" } }
+{
+  "name": "shattered-sky",
+  "private": true,
+  "scripts": { "dev": "wrangler dev", "deploy": "wrangler deploy" },
+  "devDependencies": { "wrangler": "^4.0.0" }
+}

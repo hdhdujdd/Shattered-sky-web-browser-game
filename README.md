@@ -1,25 +1,26 @@
-# Global War
-Art-of-War-2-style base-building RTS. Static scrolling painted map, sprites rendered in Blender, plain Canvas2D game (no 3D engine).
+# Shattered Sky
 
-## Run
-    npx wrangler dev          # or: python3 -m http.server -d public
-    npx wrangler deploy
+3D dieselpunk RTS (Three.js) as a Cloudflare Worker: static game in `public/`, plus a Durable Object that relays room traffic for online play.
 
-## Game
-- Confederation (blue, you) vs Resistance (red, AI). Destroy every enemy building.
-- Build tab: Generator, Infantry Centre, Light Factory (jeep, light tank), Heavy Factory (Zeus MBT), Artillery Works (artillery, rocket launcher), Tech Centre (4 research lines x 3 levels), Command Post (+income), MG / AT bunkers.
-- Each factory has its own queue and rally point. Power shortage slows production. Unit cap 50.
-- Armour classes vs weapon types (bullet / shell / rocket / artillery).
-- HQ fires a ballistic missile on a timer at the densest enemy cluster — the enemy does the same to you (warning reticle + countdown).
-- Enemy Colossus super-unit appears later (earlier on Hard).
-- Controls: tap/click select, double-tap = all of that type on screen, tap ground = move, tap enemy = attack, A-Move button, Box button (touch drag-select), groups 1-3 (hold to assign), drag to scroll, pinch to zoom, minimap. Mouse: left-drag box, right-click orders, WASD/edge scroll, wheel zoom, Ctrl+1-3 assign.
+## Deploy from GitHub (no local tools needed)
+1. Push this folder to a GitHub repo.
+2. Cloudflare dashboard -> **Workers & Pages -> Create -> Import a repository**, pick the repo.
+3. Build command: *(empty)*. Deploy command: `npx wrangler deploy`. Save and deploy.
 
-## Rebuilding the art (needs Blender as a Python module)
-    uv venv --python 3.11 bl && source bl/bin/activate && uv pip install bpy numpy pillow
-    tools/run_batch.sh rifleman rocketeer jeep ltank mbt arty mlrs colossus mg_turret at_turret hq cpost barracks lfac hfac afac tech gen bunker pine pine2 oak oak2 bush rock1 rock2 rock3 rubble3 rubble2 wreck
-    python tools/render_terrain.py grass,jungle,dirt,rock,sand
-    python tools/build_map.py && python tools/pack_atlas.py
-(paths assume the working folder layout `out/raw`, `out/terrain_*.png`, `pub/assets`.)
+The `wrangler.jsonc` already binds the assets and the `Room` Durable Object (free-plan compatible, SQLite-backed).
 
-## Not included yet
-Fog of war, sound, online co-op (the old 3D version's lobby), air units, repair/sell, saved games.
+Alternative: add repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`; `.github/workflows/deploy.yml` deploys on every push to `main`.
+
+## Local
+`npm install && npm run dev`, then open the printed URL (open it in two tabs to try the lobby).
+
+## Online duo co-op
+Two players fight the AI together (the enemy is scaled up for two). 
+1. Open the game, press **Create room**, copy the invite link (it carries the level) and send it to your friend.
+2. The friend opens the link (or types the 5-letter code and presses **Join**). When the lobby says *Friend joined*, the host presses **Begin**.
+3. The host's browser runs the whole simulation; the friend sends orders (move, attack, train, build, superweapons) and receives state snapshots about 8 times per second. Each player has their own HQ, credits, derricks and shop. Superweapon cooldowns are shared.
+
+Relay API: `/api/room/new` returns a 5-letter code; clients connect to `/ws/CODE` (host adds `?host=1`). 2 players per room. Rooms live in a Durable Object and disappear when the host leaves.
+
+## Performance
+The game lowers its own quality automatically if the frame rate drops (bloom, then shadows and grass, then resolution).
